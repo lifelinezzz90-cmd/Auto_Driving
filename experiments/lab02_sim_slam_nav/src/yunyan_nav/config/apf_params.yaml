@@ -1,0 +1,17 @@
+apf_avoidance:
+  ros__parameters:
+    use_sim_time: true
+    # 话题配置（避免源码硬编码）
+    cmd_vel_topic: "/cmd_vel"
+    scan_topic: "/rpl_scan"
+    # 运动学速度限制
+    forward_speed: 0.18         # 巡航前进线速度 (m/s)
+    max_turn_speed: 1.0         # 最大角速度限幅 (rad/s)
+    deadlock_turn_speed: 0.6    # 正前方死锁原地自旋角速度 (rad/s)
+    # 人工势场斥力与安全距离阈值
+    repulsion_max_dist: 0.80    # 斥力场有效影响半径 (m)
+    repulsion_min_dist: 0.15    # 雷达有效最小滤波距离 (m)
+    deadlock_dist: 0.35         # 正前方死锁脱困触发距离 (m)
+    deadlock_angle: 0.5236      # 正前方检测半角 pi/6 (rad)
+    sector_angle: 1.5708        # 前方半球斥力计算半角 pi/2 (rad)
+    angular_gain: 0.35          # 横向平均斥力到角速度映射增益

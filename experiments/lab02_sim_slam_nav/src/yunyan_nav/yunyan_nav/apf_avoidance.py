@@ -1,4 +1,8 @@
-"""基于人工势场法 (APF) 的独立反应式激光避障节点."""
+"""基于人工势场法 (APF) 的参数化反应式激光避障节点.
+
+所有话题名、速度限幅、势场影响半径与角度阈值均通过 YAML 配置文件注入，
+实现“雷达输入 -> 斥力场计算 -> 死锁判别 -> 速度输出”完整闭环。
+"""
 
 import math
 
@@ -13,34 +17,49 @@ class APFAvoidance(Node):
     """基于人工势场法实现反应式避障与死锁脱困."""
 
     def __init__(self):
-        """初始化订阅者、发布者与算法参数."""
+        """初始化参数、话题订阅者与速度发布者."""
         super().__init__('apf_avoidance')
 
-        # 运动学与避障参数
+        # 话题与坐标系参数（集中由 config/apf_params.yaml 配置）
+        self.declare_parameter('cmd_vel_topic', '/cmd_vel')
+        self.declare_parameter('scan_topic', '/rpl_scan')
+
+        # 运动学与避障势场参数
         self.declare_parameter('forward_speed', 0.18)
         self.declare_parameter('max_turn_speed', 1.0)
         self.declare_parameter('deadlock_turn_speed', 0.6)
         self.declare_parameter('repulsion_max_dist', 0.80)
         self.declare_parameter('repulsion_min_dist', 0.15)
         self.declare_parameter('deadlock_dist', 0.35)
+        self.declare_parameter('deadlock_angle', math.pi / 6.0)
+        self.declare_parameter('sector_angle', math.pi / 2.0)
+        self.declare_parameter('angular_gain', 0.35)
 
-        self.v_forward = self.get_parameter('forward_speed').value
-        self.w_max = self.get_parameter('max_turn_speed').value
-        self.w_deadlock = self.get_parameter('deadlock_turn_speed').value
-        self.r_max = self.get_parameter('repulsion_max_dist').value
-        self.r_min = self.get_parameter('repulsion_min_dist').value
-        self.d_deadlock = self.get_parameter('deadlock_dist').value
+        cmd_vel_topic = self.get_parameter('cmd_vel_topic').value
+        scan_topic = self.get_parameter('scan_topic').value
+        self.v_forward = float(self.get_parameter('forward_speed').value)
+        self.w_max = float(self.get_parameter('max_turn_speed').value)
+        self.w_deadlock = float(self.get_parameter('deadlock_turn_speed').value)
+        self.r_max = float(self.get_parameter('repulsion_max_dist').value)
+        self.r_min = float(self.get_parameter('repulsion_min_dist').value)
+        self.d_deadlock = float(self.get_parameter('deadlock_dist').value)
+        self.deadlock_angle = float(self.get_parameter('deadlock_angle').value)
+        self.sector_angle = float(self.get_parameter('sector_angle').value)
+        self.angular_gain = float(self.get_parameter('angular_gain').value)
 
-        # 发布 /cmd_vel 与订阅 /rpl_scan
-        self.cmd_pub = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.cmd_pub = self.create_publisher(Twist, cmd_vel_topic, 10)
         self.scan_sub = self.create_subscription(
             LaserScan,
-            'rpl_scan',
+            scan_topic,
             self.scan_callback,
-            10
+            10,
         )
 
-        self.get_logger().info('APF 人工势场反应式避障节点已启动。')
+        self.get_logger().info(
+            f'APF 避障节点已启动 | scan={scan_topic}, cmd_vel={cmd_vel_topic}, '
+            f'v={self.v_forward:.2f}m/s, r_max={self.r_max:.2f}m, '
+            f'deadlock={self.d_deadlock:.2f}m'
+        )
 
     def scan_callback(self, msg: LaserScan):
         """处理激光雷达扫描数据并计算合成速度指令."""
@@ -53,11 +72,6 @@ class APFAvoidance(Node):
         lateral_force = 0.0
         repulsion_count = 0
 
-        # 正前方扇区阈值: [-pi/6, +pi/6]
-        deadlock_angle = math.pi / 6.0
-        # 前方半球扇区阈值: [-pi/2, +pi/2]
-        sector_angle = math.pi / 2.0
-
         for r in msg.ranges:
             if math.isnan(r) or math.isinf(r):
                 angle += msg.angle_increment
@@ -67,16 +81,15 @@ class APFAvoidance(Node):
                 angle += msg.angle_increment
                 continue
 
-            # 1. 检测正前方扇区死锁与防撞距离
-            if -deadlock_angle <= angle <= deadlock_angle:
+            # 1. 检测正前方扇区最近障碍物，用于触发死锁脱困保护
+            if -self.deadlock_angle <= angle <= self.deadlock_angle:
                 if r < min_front_dist:
                     min_front_dist = r
 
-            # 2. 提取前方 [-pi/2, +pi/2] 扇区在影响距离内的有效点
-            if -sector_angle <= angle <= sector_angle and r <= self.r_max:
-                # 斥力场强度: F_rep = (1/r - 1/r_max) * (1 / r^2)
+            # 2. 对前方半球且落入势场影响半径内的点累积距离平方反比斥力
+            if -self.sector_angle <= angle <= self.sector_angle and r <= self.r_max:
                 f_rep = (1.0 / r - 1.0 / self.r_max) * (1.0 / (r * r))
-                # 横向分量 (向左为正, 向右为负)
+                # 横向斥力分量：障碍在左侧(angle>0)时产生向右(负)转向力
                 lateral_force += -f_rep * math.sin(angle)
                 repulsion_count += 1
 
@@ -87,26 +100,22 @@ class APFAvoidance(Node):
 
             angle += msg.angle_increment
 
-        # 3. 决策逻辑：死锁脱困 vs 正常势场避障
+        # 3. 决策控制：死锁脱困优先于常规势场巡航
         if min_front_dist < self.d_deadlock:
-            # 触发死锁保护：原地旋转脱困
             twist.linear.x = 0.0
-            # 若左侧斥力大于右侧，向右转脱困；反之向左转
-            if left_repulsion > right_repulsion:
-                twist.angular.z = -self.w_deadlock
-            else:
-                twist.angular.z = self.w_deadlock
+            # 选择斥力较小的一侧旋转，加快脱离局部极小值
+            twist.angular.z = (
+                -self.w_deadlock if left_repulsion > right_repulsion
+                else self.w_deadlock
+            )
             self.get_logger().debug(
-                f'触发死锁脱困: 前方距离 {min_front_dist:.2f}m, 转向 {twist.angular.z:.2f}'
+                f'触发死锁脱困: front={min_front_dist:.2f}m, w={twist.angular.z:.2f}'
             )
         else:
-            # 正常引力推进
-            twist.linear.x = float(self.v_forward)
+            twist.linear.x = self.v_forward
             if repulsion_count > 0:
-                # 计算平均横向斥力并映射为角速度
                 f_lat_avg = lateral_force / repulsion_count
-                angular_z = 0.35 * f_lat_avg
-                # 限幅在 [-max_turn_speed, max_turn_speed]
+                angular_z = self.angular_gain * f_lat_avg
                 twist.angular.z = float(
                     max(min(angular_z, self.w_max), -self.w_max)
                 )
@@ -116,16 +125,14 @@ class APFAvoidance(Node):
         self.cmd_pub.publish(twist)
 
     def stop_car(self):
-        """发布全零速度确保安全停车."""
-        twist = Twist()
-        self.cmd_pub.publish(twist)
+        """退出时发布全零速度，确保机器人安全驻停."""
+        self.cmd_pub.publish(Twist())
 
 
 def main(args=None):
     """启动 APF 避障节点."""
     rclpy.init(args=args)
     node = None
-
     try:
         node = APFAvoidance()
         rclpy.spin(node)
