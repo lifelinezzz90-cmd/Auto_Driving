@@ -2,6 +2,7 @@
 build/
 install/
 log/
+COLCON_IGNORE
 
 # Python
 __pycache__/

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Waypoints>
+    <Waypoint>
+        <Name>1</Name>
+        <Pos_x>-2.6318032741546631</Pos_x>
+        <Pos_y>1.5018610954284668</Pos_y>
+        <Pos_z>0</Pos_z>
+        <Ori_x>1.98423433239725e-09</Ori_x>
+        <Ori_y>1.2297773910319165e-10</Ori_y>
+        <Ori_z>-0.01048070564866066</Ori_z>
+        <Ori_w>0.99994486570358276</Ori_w>
+    </Waypoint>
+    <Waypoint>
+        <Name>2</Name>
+        <Pos_x>4.4843325614929199</Pos_x>
+        <Pos_y>3.0264732837677002</Pos_y>
+        <Pos_z>0</Pos_z>
+        <Ori_x>0</Ori_x>
+        <Ori_y>0</Ori_y>
+        <Ori_z>0.99999999321301558</Ori_z>
+        <Ori_w>0.00011650737693763043</Ori_w>
+    </Waypoint>
+    <Waypoint>
+        <Name>3</Name>
+        <Pos_x>3.9792783260345459</Pos_x>
+        <Pos_y>-1.4832020998001099</Pos_y>
+        <Pos_z>0</Pos_z>
+        <Ori_x>0</Ori_x>
+        <Ori_y>0</Ori_y>
+        <Ori_z>-0.99999909107804896</Ori_z>
+        <Ori_w>0.0013482741100763831</Ori_w>
+    </Waypoint>
+</Waypoints>

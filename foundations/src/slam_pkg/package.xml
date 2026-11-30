@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>slam_pkg</name>
+  <version>0.0.0</version>
+  <description>SLAM 建图：Gazebo 仿真 + slam_toolbox + 键盘控制</description>
+  <maintainer email="regiaakyla@gmail.com">ivika</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 键盘控制节点编译/运行需要 -->
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+
+  <!-- launch 文件里用到的包（运行时） -->
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>gazebo_ros_pkgs</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <!-- launch 文件用到的 Python 模块/工具 -->
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>urdf</exec_depend>
+  <!-- robot_state_publisher 读 URDF 时解析 package:// 的 mesh 路径用 -->
+  <exec_depend>resource_retriever</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <!-- 让 Gazebo 的 GAZEBO_MODEL_PATH 包含本包的 share 父目录，
+         这样 package://slam_pkg/... 转成 model://slam_pkg/... 后能被解析 -->
+    <gazebo_ros gazebo_model_path="${prefix}/.."/>
+  </export>
+</package>
