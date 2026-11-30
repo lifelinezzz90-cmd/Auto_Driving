@@ -47,6 +47,7 @@ setup(
     entry_points={
         'console_scripts': [
             'apf_avoidance = yunyan_nav.apf_avoidance:main',
+            'web_dashboard = yunyan_nav.web_dashboard:main',
         ],
     },
 )
