@@ -56,7 +56,7 @@
 - **实验一 `lab01_http_car`**：打通 ROS 2 到真实硬件的控制闭环。针对 ESP32 云衍小车仅提供离散 HTTP 接口（`/forward`、`/back`、`/left`、`/right`、`/stop`）的特点，通过桥接节点将连续 `Twist` 速度指令翻译为 HTTP 请求，并配合上位机与固件双层超时看门狗保障失联停车。
 - **实验二 `lab02_sim_slam_nav`**：在 Gazebo 8m × 8m 非对称封闭房间中构建差速底盘与 360° RPLIDAR 仿真系统，完成 SLAM Toolbox 异步建图，实现 **Nav2 工业级导航栈**（静态地图定位 / 实时 SLAM 联调）与 **APF 人工势场无地图避障** 双方案同场定量对比，并配套实时 Web 监控与航点下发控制台。
 - **实验三（后续迭代方向）`lab03_padbot_e2_bridge`**：面向广州映博智能 **PadBot E2（派宝 E2）** 商用实体机器人底盘，弃用老旧 ROS 1 工控环境，在 Ubuntu 22.04 + ROS 2 Humble 上位机通过 HTTP RESTful API 实现真机状态监控、零移动接口探针诊断、实地 SLAM 建图与出图、单点/多点自主巡航及软限速防撞保护。
-- **综合交付包 `final_deliverables`**：整合可独立编译的标准 ROS 2 功能包 `robot_final_project`、课程设计报告（PDF/DOCX）、3 分 58 秒高清演示视频、实测 CSV 数据集、地图文件与选题分工表。
+- **综合交付包 `final_deliverables`**：整合可独立编译的标准 ROS 2 功能包 `robot_final_project`、课程设计报告（PDF/DOCX）、3 分 58 秒高清演示视频、实测 CSV 数据集与地图文件。
 
 > **说明**：本项目聚焦**移动机器人控制、SLAM 建图与自主导航**，不依赖 GPU / CUDA，也未使用深度学习网络模型，普通 CPU 环境即可流畅运行。
 
@@ -174,8 +174,7 @@ Auto_Driving/
     ├── report.pdf / report.docx               # 课程设计报告（含 9 张实测图表与误差分析）
     ├── demo.mp4                               # 3 分 58 秒完整演示视频（1280×720 H.264）
     ├── maps/                                  # 栅格地图 pgm/yaml 与高精标注图
-    ├── data/                                  # Nav2 与 APF 实测 CSV 数据及环境验证日志
-    └── selection.docx                         # 选题确认与团队分工表
+    └── data/                                  # Nav2 与 APF 实测 CSV 数据及环境验证日志
 ```
 
 > 各独立工作空间下的 `build/`、`install/`、`log/` 为 colcon 构建产物，按需在本地生成，不入库。
@@ -190,7 +189,7 @@ Auto_Driving/
 | **实验一** | [`experiments/lab01_http_car/`](experiments/lab01_http_car/) | `cmd_vel → HTTP` 实车桥接、键盘遥操作、ESP32 固件与双层看门狗 | ✅ 完成 |
 | **实验二** | [`experiments/lab02_sim_slam_nav/`](experiments/lab02_sim_slam_nav/) | Gazebo 仿真、SLAM 建图、Nav2/APF 三种自主导航模式与 Web 监控控制台 | ✅ 完成 |
 | **实验三（后续迭代方向）** | [`experiments/lab03_padbot_e2_bridge/`](experiments/lab03_padbot_e2_bridge/) | 派宝 PadBot E2 商用真机底盘 ROS 2 RESTful 桥接、实地建图、巡航与离线 Mock 测试 | 🚀 迭代演进中 |
-| **综合交付** | [`final_deliverables/`](final_deliverables/) | 独立标准功能包、设计报告 PDF/DOCX、演示视频、实测数据与选题表 | ✅ 完成 |
+| **综合交付** | [`final_deliverables/`](final_deliverables/) | 独立标准功能包、设计报告 PDF/DOCX、演示视频与实测数据 | ✅ 完成 |
 
 ---
 
