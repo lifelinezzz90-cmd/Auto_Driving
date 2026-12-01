@@ -1,6 +1,6 @@
 # Auto_Driving · 云衍小车 ROS 2 移动机器人开发与实验集
 
-> ROS 2 Humble + ESP32 移动机器人全链路工程仓库：涵盖前期 ROS 2 基础训练、实车 `cmd_vel → HTTP` 无线控制、Gazebo 仿真建模、SLAM Toolbox 建图、Nav2 与人工势场 APF 双方案自主导航及实时 Web 监控控制台。
+> ROS 2 Humble + ESP32 / PadBot E2 移动机器人全链路工程仓库：涵盖前期 ROS 2 基础训练、实车 `cmd_vel → HTTP` 无线控制、Gazebo 仿真建模、SLAM Toolbox 建图、Nav2 与人工势场 APF 双方案自主导航、实时 Web 监控控制台，以及面向派宝 E2 商用真机底盘的 RESTful 桥接后续迭代方案。
 
 [![ROS 2 Humble](https://img.shields.io/badge/ROS%202-Humble-22314E?logo=ros)](https://docs.ros.org/en/humble/)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20LTS-FC5214?logo=ubuntu)](https://ubuntu.com/)
@@ -55,6 +55,7 @@
 - **前期准备与基础练习 `foundations`**：系统覆盖 ROS 2 节点通信、Python/XML/YAML 多格式 Launch、`/cmd_vel` 速度发布、激光雷达与 IMU 传感器数据处理、RoboCup 室内场景建图与多航点巡航，为后续实车与仿真开发奠定基础。
 - **实验一 `lab01_http_car`**：打通 ROS 2 到真实硬件的控制闭环。针对 ESP32 云衍小车仅提供离散 HTTP 接口（`/forward`、`/back`、`/left`、`/right`、`/stop`）的特点，通过桥接节点将连续 `Twist` 速度指令翻译为 HTTP 请求，并配合上位机与固件双层超时看门狗保障失联停车。
 - **实验二 `lab02_sim_slam_nav`**：在 Gazebo 8m × 8m 非对称封闭房间中构建差速底盘与 360° RPLIDAR 仿真系统，完成 SLAM Toolbox 异步建图，实现 **Nav2 工业级导航栈**（静态地图定位 / 实时 SLAM 联调）与 **APF 人工势场无地图避障** 双方案同场定量对比，并配套实时 Web 监控与航点下发控制台。
+- **实验三（后续迭代方向）`lab03_padbot_e2_bridge`**：面向广州映博智能 **PadBot E2（派宝 E2）** 商用实体机器人底盘，弃用老旧 ROS 1 工控环境，在 Ubuntu 22.04 + ROS 2 Humble 上位机通过 HTTP RESTful API 实现真机状态监控、零移动接口探针诊断、实地 SLAM 建图与出图、单点/多点自主巡航及软限速防撞保护。
 - **综合交付包 `final_deliverables`**：整合可独立编译的标准 ROS 2 功能包 `robot_final_project`、课程设计报告（PDF/DOCX）、3 分 58 秒高清演示视频、实测 CSV 数据集、地图文件与选题分工表。
 
 > **说明**：本项目聚焦**移动机器人控制、SLAM 建图与自主导航**，不依赖 GPU / CUDA，也未使用深度学习网络模型，普通 CPU 环境即可流畅运行。
@@ -86,6 +87,13 @@
 - **实时 Web 监控与导航控制台**：内置零前端构建依赖的 Web UI（`http://localhost:8088`），支持 2D 激光点云/轨迹/全局路径实时绘制、遥测 KPI 看板、一键下发 Nav2 航点与 E-STOP 急停。
 - **自动化验证工具链**：支持一键编排录制、TF 树导出、高精地图特征标注与定量 CSV 采集。
 
+### 实验三（后续迭代方向）：派宝 E2 真机 ROS 2 桥接与实地部署
+
+- **跨代解耦架构**：外部 Ubuntu 22.04 + ROS 2 Humble 上位机通过以太网/Wi-Fi 调用 E2 底盘内置 `/robot/api/v1.0/...` HTTP RESTful API，彻底摆脱老旧 Ubuntu 18.04 + ROS 1 Melodic 限制。
+- **标准 ROS 2 生态桥接**：`e2_bridge` 节点实时发布 `/e2/odom`、`/e2/map`、`/e2/plan`、`/e2/action_status`，广播 `map → base_footprint` TF 树（统一使用墙上时钟 `use_sim_time: False`），并配套 1:1 比例 RViz2 监控视图（`e2_view.rviz`）。
+- **零移动安全诊断与防撞护栏**：提供 `e2_probe` 零移动接口探针脚本（自动校验连通性与协议字段）；桥接层内置 `/cmd_vel` 速度限幅与超时看门狗急停。
+- **多航点巡航与离线 Mock 测试**：支持 `e2_waypoint_patrol` 多航点顺序巡检，内置 `e2_mock_server` 模拟器与 15 项 `pytest` 单元测试（解析兼容性、看门狗超时、限速、PGM/YAML 导出全覆盖）。
+
 ---
 
 ## 系统架构
@@ -108,6 +116,12 @@ flowchart TB
         NAV -->|"/cmd_vel"| G
         APF -->|"/cmd_vel"| G
         G & NAV --> UI["Web 监控控制台 :8088<br/>2D 态势 + 航点下发 + 急停"]
+    end
+
+    subgraph E2["实验三（后续迭代方向） · PadBot E2 真机桥接 (lab03)"]
+        R2["ROS 2 Humble 上位机<br/>teleop / RViz2 / waypoint_patrol"] -->|"/cmd_vel, 2D Goal"| BR["yunyan_e2_bridge<br/>限速 + 看门狗 + 协议解析"]
+        BR <-->|"HTTP RESTful /robot/api/v1.0"| BOT["PadBot E2 实体底盘<br/>内置 SLAM / 导航 / 多传感器避障"]
+        BR -->|"/e2/odom, /e2/map, /e2/plan, TF"| R2
     end
 ```
 
@@ -142,13 +156,18 @@ Auto_Driving/
 │   │       └── yunyan_car/
 │   │           ├── yunyan_car.ino             # ESP32 Arduino 固件
 │   │           └── wifi_credentials.h.example # Wi-Fi 凭据模板
-│   └── lab02_sim_slam_nav/                    ← 实验二：仿真、建图与自主导航工作空间
-│       ├── README.md                          ← M1/M2/M3 运行手册
-│       ├── src/
-│       │   ├── yunyan_bringup/                # 键盘遥操作
-│       │   ├── yunyan_sim/                    # Gazebo 仿真：URDF / world / RViz / launch
-│       │   └── yunyan_nav/                    # SLAM / Nav2 / 参数化 APF / Web UI / 一体化 launch
-│       └── scripts/                           # 编排录制、TF 树导出与高精地图标注脚本
+│   ├── lab02_sim_slam_nav/                    ← 实验二：仿真、建图与自主导航工作空间
+│   │   ├── README.md                          ← M1/M2/M3 运行手册
+│   │   ├── src/
+│   │   │   ├── yunyan_bringup/                # 键盘遥操作
+│   │   │   ├── yunyan_sim/                    # Gazebo 仿真：URDF / world / RViz / launch
+│   │   │   └── yunyan_nav/                    # SLAM / Nav2 / 参数化 APF / Web UI / 一体化 launch
+│   │   └── scripts/                           # 编排录制、TF 树导出与高精地图标注脚本
+│   └── lab03_padbot_e2_bridge/                ← 实验三（后续迭代方向）：派宝 E2 真机桥接工作空间
+│       ├── README.md                          ← 派宝 E2 真机复现与建图导航 SOP 手册
+│       ├── docs/e2_ver_1_0_1.md               ← 原厂《E2 用户手册》技术规范
+│       ├── e2_maps/                           ← 实地建图导出的 PGM/YAML 地图目录
+│       └── src/yunyan_e2_bridge/              # E2 RESTful 桥接、探针、巡航、Mock 与 15 项单元测试
 └── final_deliverables/                        ← 课程综合交付包
     ├── robot_final_project/                   # 可独立编译、单命令复现的 ROS 2 标准包
     ├── README.md                              # 交付包验收与复现说明
@@ -170,6 +189,7 @@ Auto_Driving/
 | **前期准备** | [`foundations/`](foundations/) | 7 个递进 ROS 2 C++ 基础包（节点、话题、速度、雷达、IMU、SLAM、航点导航） | ✅ 完成 |
 | **实验一** | [`experiments/lab01_http_car/`](experiments/lab01_http_car/) | `cmd_vel → HTTP` 实车桥接、键盘遥操作、ESP32 固件与双层看门狗 | ✅ 完成 |
 | **实验二** | [`experiments/lab02_sim_slam_nav/`](experiments/lab02_sim_slam_nav/) | Gazebo 仿真、SLAM 建图、Nav2/APF 三种自主导航模式与 Web 监控控制台 | ✅ 完成 |
+| **实验三（后续迭代方向）** | [`experiments/lab03_padbot_e2_bridge/`](experiments/lab03_padbot_e2_bridge/) | 派宝 PadBot E2 商用真机底盘 ROS 2 RESTful 桥接、实地建图、巡航与离线 Mock 测试 | 🚀 迭代演进中 |
 | **综合交付** | [`final_deliverables/`](final_deliverables/) | 独立标准功能包、设计报告 PDF/DOCX、演示视频、实测数据与选题表 | ✅ 完成 |
 
 ---
@@ -343,6 +363,47 @@ ros2 launch robot_final_project final_project.launch.py mode:=nav2
 
 ---
 
+### 实验三（后续迭代方向）：派宝 E2 真机 ROS 2 桥接与部署
+
+**1. 构建工作空间与运行单元测试**
+
+```bash
+cd $REPO_ROOT/experiments/lab03_padbot_e2_bridge
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+
+# 运行 15 项协议解析与安全护栏单元测试
+python3 -m pytest src/yunyan_e2_bridge/test/test_e2_api.py -v
+```
+
+**2. 无真机离线 Mock 联调**
+
+```bash
+# 终端 1：启动内置 E2 HTTP Mock 模拟器（默认 127.0.0.1:8080）
+ros2 run yunyan_e2_bridge e2_mock_server
+
+# 终端 2：启动 ROS 2 桥接与 RViz2 监控视图
+ros2 launch yunyan_e2_bridge e2_bringup.launch.py base_url:=http://127.0.0.1:8080
+```
+
+**3. 真机现场部署与巡航**
+
+```bash
+# 1. 零移动接口探针诊断（替换为现场 E2 底盘实际 IP）
+ros2 run yunyan_e2_bridge e2_probe --base-url http://192.168.10.10:8080
+
+# 2. 启动真机桥接与 RViz2（use_sim_time 自动设为 False）
+ros2 launch yunyan_e2_bridge e2_bringup.launch.py base_url:=http://192.168.10.10:8080
+
+# 3. 执行多航点自主巡航（航点配置见 config/e2_waypoints.yaml）
+ros2 run yunyan_e2_bridge e2_waypoint_patrol
+```
+
+完整真机安全红线、上电点检清单、实地建图 SOP 与故障码排查见 [`experiments/lab03_padbot_e2_bridge/README.md`](experiments/lab03_padbot_e2_bridge/README.md)。
+
+---
+
 ## 示例命令
 
 ```bash
@@ -363,6 +424,12 @@ ros2 launch yunyan_nav final_project.launch.py mode:=slam
 ros2 launch yunyan_nav final_project.launch.py mode:=apf
 python3 scripts/export_tf_tree.py
 python3 scripts/generate_hd_map.py
+
+# —— 实验三 · 后续迭代方向 (lab03_padbot_e2_bridge) ——
+ros2 run yunyan_e2_bridge e2_mock_server
+ros2 run yunyan_e2_bridge e2_probe --base-url http://127.0.0.1:8080
+ros2 launch yunyan_e2_bridge e2_bringup.launch.py base_url:=http://127.0.0.1:8080
+ros2 run yunyan_e2_bridge e2_waypoint_patrol
 ```
 
 ---
