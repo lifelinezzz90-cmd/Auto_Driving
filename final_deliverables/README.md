@@ -14,7 +14,7 @@
 | 3 | 课程设计报告 | [`report.pdf`](./report.pdf) / [`report.docx`](./report.docx) / [`report.md`](./report.md) | 严格按附录 A 撰写（6 章 + 参考文献 + 10 张带数据来源与采集条件标注的实测图表） |
 | 4 | 演示视频 | [`demo.mp4`](./demo.mp4) | 3 分 58 秒（238 s），1280×720 H.264（5.75 MB），完整展示环境、TF、SLAM、Nav2 5 航点、APF 避障与 Web UI |
 | 5 | 地图与数据 | [`maps/`](./maps/)、[`data/`](./data/) | `slam_room_map.{pgm,yaml}`、`slam_live_verified.{pgm,yaml}`、`nav2_trials.csv`、`nav2_trajectory.csv`、`apf_telemetry.csv`、`env_verification.txt` |
-| 6 | 选题与分工表 | `selection.docx`（本地保留，暂不入库） | 团队分工、阶段里程碑与教师审核确认表（本地填写后随压缩包提交） |
+| 6 | 选题与分工表 | [`selection.docx`](./selection.docx) | 第十一组（郝译朗、周宏博）双人交叉协同分工、阶段里程碑与教师审核确认表 |
 | 7 | 课程汇报 PPT | [`presentation.pptx`](./presentation.pptx) / [`presentation.pdf`](./presentation.pdf) | 18 页 16:9 宽屏课程综合汇报，含团队分工、前期准备、实验一至三、GitHub/教材/B站学习资源与排障总结 |
 
 ---

@@ -175,7 +175,8 @@ Auto_Driving/
     ├── presentation.pptx / presentation.pdf   # 18 页 16:9 课程综合汇报 PPT 与 PDF 预览
     ├── demo.mp4                               # 3 分 58 秒完整演示视频（1280×720 H.264）
     ├── maps/                                  # 栅格地图 pgm/yaml 与高精标注图
-    └── data/                                  # Nav2 与 APF 实测 CSV 数据及环境验证日志
+    ├── data/                                  # Nav2 与 APF 实测 CSV 数据及环境验证日志
+    └── selection.docx                         # 第十一组（郝译朗、周宏博）选题确认与分工表
 ```
 
 > 各独立工作空间下的 `build/`、`install/`、`log/` 为 colcon 构建产物，按需在本地生成，不入库。

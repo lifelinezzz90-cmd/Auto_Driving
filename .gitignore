@@ -57,6 +57,3 @@ report_assets/
 
 # WorkBuddy 工作数据，不公开
 .workbuddy/
-
-# 选题确认与分工表（本地填写，暂不上传）
-final_deliverables/selection.docx
