@@ -15,6 +15,7 @@
 | 4 | 演示视频 | [`demo.mp4`](./demo.mp4) | 3 分 58 秒（238 s），1280×720 H.264（5.75 MB），完整展示环境、TF、SLAM、Nav2 5 航点、APF 避障与 Web UI |
 | 5 | 地图与数据 | [`maps/`](./maps/)、[`data/`](./data/) | `slam_room_map.{pgm,yaml}`、`slam_live_verified.{pgm,yaml}`、`nav2_trials.csv`、`nav2_trajectory.csv`、`apf_telemetry.csv`、`env_verification.txt` |
 | 6 | 选题与分工表 | `selection.docx`（本地保留，暂不入库） | 团队分工、阶段里程碑与教师审核确认表（本地填写后随压缩包提交） |
+| 7 | 课程汇报 PPT | [`presentation.pptx`](./presentation.pptx) / [`presentation.pdf`](./presentation.pdf) | 16 页 16:9 宽屏课程综合汇报，覆盖前期准备 → 实验一（预留视频位）→ 实验二 → 实验三 → 排障总结 |
 
 ---
 
