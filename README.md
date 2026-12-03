@@ -172,7 +172,7 @@ Auto_Driving/
     ├── robot_final_project/                   # 可独立编译、单命令复现的 ROS 2 标准包
     ├── README.md                              # 交付包验收与复现说明
     ├── report.pdf / report.docx               # 课程设计报告（含 9 张实测图表与误差分析）
-    ├── presentation.pptx / presentation.pdf   # 16 页 16:9 课程综合汇报 PPT 与 PDF 预览
+    ├── presentation.pptx / presentation.pdf   # 18 页 16:9 课程综合汇报 PPT 与 PDF 预览
     ├── demo.mp4                               # 3 分 58 秒完整演示视频（1280×720 H.264）
     ├── maps/                                  # 栅格地图 pgm/yaml 与高精标注图
     └── data/                                  # Nav2 与 APF 实测 CSV 数据及环境验证日志
